@@ -1,0 +1,20 @@
+﻿logzio:
+  token: "RxnwhvvBqOJErwUZifrbjdYqEcrmgUrQ"
+  listener: "listener.logz.io"
+
+# Parse hello-app line into: time, method, path, status, name
+customParsers: |-
+  [PARSER]
+      Name        re_logs
+      Format      regex
+      Regex       ^(?<time>\d{4}-\d{2}-\d{2}T[0-9:\.]+Z)\s+\w+\s+in\s+main:\s+request\s+method=(?<method>\w+)\s+path=(?<path>\S+)\s+status=(?<status>\d+)\s+name=(?<name>\S+)
+      Time_Key    time
+      Time_Format %Y-%m-%dT%H:%M:%S.%LZ
+
+filters: |-
+  [FILTER]
+      Name          parser
+      Match         kube.*
+      Key_Name      log
+      Reserve_Data  On
+      Parser        re_logs

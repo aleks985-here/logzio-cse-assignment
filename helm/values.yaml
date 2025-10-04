@@ -1,0 +1,42 @@
+secrets:
+  token: "RxnwhvvBqOJErwUZifrbjdYqEcrmgUrQ"
+  listener: "https://listener.logz.io:8071"  # e.g. https://listener.logz.io:8071
+
+logs:
+  enabled: true
+
+
+# fluent-bit-values.yaml  (minimal – only the bits we need)
+parsers:
+  enabled: true
+  regex:
+    - name: re_logs
+      # Example line: "INFO in main: request method=GET path=/ status=200 name=Alex"
+      regex: '^(?<time>[^ ]+ )?INFO in main: request method=(?<method>\w+)\s+path=(?<path>\S+)\s+status=(?<status>\d+)\s+name=(?<name>\S+)'
+
+filters:
+  # Run the parser on the Docker/CRI "log" field
+  parser:
+    - key_name: log
+      parser: re_logs
+      reserve_data: on          # keep original message too
+      emit_unmatched: off
+  # (optional) lift the fields so they’re easy to query
+  record_modifier:
+    - records:
+        - output_id: logs
+
+serviceMonitor:
+  enabled: false
+
+readinessProbe:
+  enabled: true
+  httpGet:
+    path: /api/v1/health
+    port: http
+
+livenessProbe:
+  enabled: true
+  httpGet:
+    path: /api/v1/health
+    port: http
